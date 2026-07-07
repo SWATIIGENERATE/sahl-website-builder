@@ -1,3 +1,2 @@
-# cms
-
-This directory contains the cms component.
+# @restaurant/cms
+cms application for the Restaurant Experience Platform.

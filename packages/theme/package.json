@@ -1,0 +1,18 @@
+{
+  "name": "@restaurant/theme",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "lint": "eslint src/**/*.ts*"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "@restaurant/design-system": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "@restaurant/tsconfig": "workspace:*",
+    "@restaurant/eslint-config": "workspace:*"
+  }
+}

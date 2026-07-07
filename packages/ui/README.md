@@ -1,3 +1,2 @@
-# ui
-
-This directory contains the ui component.
+# @restaurant/ui
+Shared package for ui.

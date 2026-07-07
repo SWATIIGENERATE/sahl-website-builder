@@ -1,3 +1,2 @@
-# admin
-
-This directory contains the admin component.
+# @restaurant/admin
+admin application for the Restaurant Experience Platform.

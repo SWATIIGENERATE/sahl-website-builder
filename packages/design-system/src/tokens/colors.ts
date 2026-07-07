@@ -1,0 +1,1 @@
+export const colors = { primary: 'var(--color-primary)', secondary: 'var(--color-secondary)', background: 'var(--color-background)', surface: 'var(--color-surface)', text: 'var(--color-text)', border: 'var(--color-border)', success: 'var(--color-success)', warning: 'var(--color-warning)', error: 'var(--color-error)' };

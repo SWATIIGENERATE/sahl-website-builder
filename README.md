@@ -27,3 +27,6 @@ The Restaurant Experience Platform is an enterprise-grade, multi-tenant SaaS pro
 - PostgreSQL
 - Prisma
 - Redis
+
+## License
+This project is proprietary. See [LICENSE](LICENSE) for details.

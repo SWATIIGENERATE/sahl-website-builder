@@ -1,3 +1,2 @@
-# widget-playground
-
-This directory contains the widget-playground component.
+# @restaurant/widget-playground
+widget-playground application for the Restaurant Experience Platform.

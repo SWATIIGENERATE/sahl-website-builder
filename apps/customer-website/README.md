@@ -1,3 +1,2 @@
-# customer-website
-
-This directory contains the customer-website component.
+# @restaurant/customer-website
+customer-website application for the Restaurant Experience Platform.

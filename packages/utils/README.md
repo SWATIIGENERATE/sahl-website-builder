@@ -1,3 +1,2 @@
-# utils
-
-This directory contains the utils component.
+# @restaurant/utils
+Shared package for utils.

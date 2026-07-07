@@ -1,0 +1,17 @@
+{
+  "name": "@restaurant/hooks",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "lint": "eslint src/**/*.ts*"
+  },
+  "dependencies": {
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "@restaurant/tsconfig": "workspace:*",
+    "@restaurant/eslint-config": "workspace:*"
+  }
+}

@@ -1,3 +1,2 @@
-# hooks
-
-This directory contains the hooks component.
+# @restaurant/hooks
+Shared package for hooks.

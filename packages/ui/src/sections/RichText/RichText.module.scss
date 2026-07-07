@@ -1,0 +1,11 @@
+.wrapper {
+  padding: 2rem 0;
+  
+  .inner {
+    padding: 1rem;
+    border: 1px dashed var(--theme-color-primary, #ccc);
+    text-align: center;
+    background: var(--theme-color-surface, transparent);
+    color: var(--theme-color-text, inherit);
+  }
+}

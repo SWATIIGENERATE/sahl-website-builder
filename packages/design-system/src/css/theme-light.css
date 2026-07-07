@@ -1,0 +1,10 @@
+:root {
+  --color-primary: #0f172a;
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-text: #0f172a;
+  --color-border: #e2e8f0;
+  --font-family-base: 'Inter', system-ui, sans-serif;
+  --spacing-4: 16px;
+  --radius-md: 8px;
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "@restaurant/tsconfig/react-library.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "ignoreDeprecations": "6.0"
+  },
+  "include": [
+    "src"
+  ]
+}

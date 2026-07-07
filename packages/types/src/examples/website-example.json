@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "tenantId": "tnt_12345",
+  "domain": "www.bestpizza.com",
+  "restaurant": {
+    "id": "rst_1",
+    "name": "Best Pizza Ever",
+    "cuisineType": "Italian",
+    "isAcceptingOrders": true
+  },
+  "theme": {
+    "id": "thm_1",
+    "name": "Dark Elegance",
+    "colors": {
+      "primary": "#ff4500",
+      "secondary": "#ffffff",
+      "background": "#121212",
+      "text": "#ffffff",
+      "surface": "#1e1e1e"
+    },
+    "typography": {
+      "headingFont": "Inter",
+      "bodyFont": "Roboto"
+    },
+    "radius": "4px"
+  },
+  "navigation": {
+    "header": {
+      "id": "nav_main",
+      "items": [
+        { "id": "n1", "label": "Home", "url": "/", "isExternal": false },
+        { "id": "n2", "label": "Menu", "url": "/menu", "isExternal": false }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "pg_1",
+      "slug": "/",
+      "title": "Home",
+      "isDraft": false,
+      "seo": {
+        "title": "Best Pizza Ever - Home",
+        "description": "Delicious pizza made fresh."
+      },
+      "sections": [
+        {
+          "id": "sec_hero",
+          "layout": "fluid",
+          "blocks": [
+            {
+              "id": "blk_1",
+              "type": "hero",
+              "content": {
+                "headline": "Welcome to Best Pizza Ever",
+                "ctaText": "Order Now"
+              },
+              "isHidden": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

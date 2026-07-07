@@ -1,3 +1,2 @@
-# website-builder
-
-This directory contains the website-builder component.
+# @restaurant/website-builder
+website-builder application for the Restaurant Experience Platform.

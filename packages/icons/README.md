@@ -1,3 +1,2 @@
-# icons
-
-This directory contains the icons component.
+# @restaurant/icons
+Shared package for icons.

@@ -1,0 +1,25 @@
+{
+  "name": "@restaurant/renderer",
+  "version": "1.0.0",
+  "description": "Headless Rendering Engine for Restaurant Experience Platform",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "lint": "eslint src/**/*.ts*",
+    "build": "tsc",
+    "clean": "rm -rf dist .turbo node_modules"
+  },
+  "dependencies": {
+    "@restaurant/types": "workspace:*",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@restaurant/tsconfig": "workspace:*",
+    "@restaurant/eslint-config": "workspace:*",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "latest"
+  }
+}

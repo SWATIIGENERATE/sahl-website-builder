@@ -1,0 +1,48 @@
+{
+  "name": "@restaurant/customer-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint src/**/*.ts*",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-bootstrap": "latest",
+    "bootstrap": "latest",
+    "sass": "latest",
+    "@reduxjs/toolkit": "latest",
+    "react-redux": "latest",
+    "@tanstack/react-query": "latest",
+    "react-router-dom": "latest",
+    "react-hook-form": "latest",
+    "zod": "latest",
+    "framer-motion": "latest",
+    "@restaurant/ui": "workspace:*",
+    "@restaurant/theme": "workspace:*",
+    "@restaurant/hooks": "workspace:*",
+    "@restaurant/utils": "workspace:*",
+    "@restaurant/types": "workspace:*",
+    "@restaurant/icons": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest",
+    "@testing-library/react": "latest",
+    "@testing-library/jest-dom": "latest",
+    "@playwright/test": "latest",
+    "msw": "latest",
+    "storybook": "latest",
+    "vite-plugin-svgr": "latest",
+    "@restaurant/tsconfig": "workspace:*",
+    "@restaurant/eslint-config": "workspace:*",
+    "@restaurant/vite-config": "workspace:*"
+  }
+}

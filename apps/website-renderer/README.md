@@ -1,3 +1,2 @@
-# website-renderer
-
-This directory contains the website-renderer component.
+# @restaurant/website-renderer
+website-renderer application for the Restaurant Experience Platform.

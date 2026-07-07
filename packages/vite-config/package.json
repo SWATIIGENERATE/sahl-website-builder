@@ -1,0 +1,10 @@
+{
+  "name": "@restaurant/vite-config",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "vite": "latest",
+    "@vitejs/plugin-react": "latest",
+    "vitest": "latest"
+  }
+}

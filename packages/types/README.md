@@ -1,3 +1,2 @@
-# types
-
-This directory contains the types component.
+# @restaurant/types
+Shared package for types.

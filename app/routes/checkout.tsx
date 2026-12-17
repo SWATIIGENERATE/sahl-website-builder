@@ -6,11 +6,11 @@ import { AddOnList } from "~/features/cart/AddOnList";
 import { useCart, useStoreCart } from "~/features/cart/store";
 import { getSahlClient } from "~/lib/sahl/client";
 import { calculateTotals, formatPrice, lineTotal } from "~/lib/sahl/pricing";
-import { SANDBOX_OTP, placeTestOrder } from "~/lib/sahl/sandbox.server";
+import { SANDBOX_OTP, placeTestOrder } from "~/lib/sahl/sandbox";
 import type { OrderType, PaymentType, PlaceOrderRequest } from "~/lib/sahl/types";
 import { resized } from "~/lib/site/images";
 import { checkoutOptions } from "~/lib/site/checkout";
-import { loadSite } from "~/lib/site/load.server";
+import { loadSite } from "~/lib/site/load";
 import { SiteRenderer } from "~/templates/SiteRenderer";
 import { useSite } from "~/templates/context";
 import { ArrowLeftIcon, CheckIcon } from "~/templates/icons";
@@ -32,7 +32,7 @@ const paymentInfo: Record<PaymentType, { label: string; hint: (t: OrderType) => 
   ONLINE: { label: "Pay online", hint: () => "Card, Apple Pay or Google Pay, now" },
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const site = await loadSite(params.slug);
   if (!orderingOn(site.site)) throw data("Online ordering is off for this restaurant", { status: 404 });
   const sahl = getSahlClient();
@@ -46,7 +46,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 type ActionResult = { ok: true; step: "otp-sent" } | { ok: true; orderId: string } | { ok: false; error: string };
 
-export async function action({ request, params }: Route.ActionArgs) {
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const form = await request.formData();
   const intent = form.get("intent");
   const phone = String(form.get("phone") ?? "").replace(/[\s-]/g, "");

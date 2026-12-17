@@ -1,5 +1,5 @@
 import { getSahlClient } from "~/lib/sahl/client";
-import { getSiteBySlug, isSandboxSite } from "./sites.server";
+import { getSiteBySlug, isSandboxSite } from "./sites";
 
 /** Loads a published site plus its store and menu from the Sahl API. */
 export async function loadSite(slug: string) {

@@ -15,7 +15,7 @@ import type { Route } from "./+types/builder-frame";
  * preview can scroll to it. Pointing at a section shows an "Edit" chip that
  * tells the builder to open that section.
  */
-export async function loader({ request }: Route.LoaderArgs) {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const orderingURL = new URL(request.url).searchParams.get("store") ?? "brew-lab";
   const sahl = getSahlClient();
   const store = await sahl.getStore(orderingURL);

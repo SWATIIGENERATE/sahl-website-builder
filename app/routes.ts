@@ -5,7 +5,6 @@ export default [
   route("t/:templateId", "routes/template-preview.tsx"),
   route("builder", "routes/builder.tsx"),
   route("builder/frame", "routes/builder-frame.tsx"),
-  route("builder/publish", "routes/builder-publish.tsx"),
   route("s/:slug", "routes/site.tsx"),
   route("s/:slug/menu", "routes/menu.tsx"),
   route("s/:slug/checkout", "routes/checkout.tsx"),

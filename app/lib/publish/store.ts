@@ -1,5 +1,3 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { siteSchema, type SiteConfig } from "~/lib/site/schema";
 
 /**
@@ -23,11 +21,12 @@ export interface PublishedSite {
   versions: PublishedVersion[];
 }
 
-const file = join(process.cwd(), ".data", "published-sites.json");
+/** Static build: published sites are kept in this browser's localStorage. */
+const storageKey = "sahl-published-sites-v1";
 
 function load(): Map<string, PublishedSite> {
   try {
-    const raw = JSON.parse(readFileSync(file, "utf8")) as PublishedSite[];
+    const raw = JSON.parse(localStorage.getItem(storageKey) ?? "[]") as PublishedSite[];
     return new Map(raw.map((s) => [s.siteId, s]));
   } catch {
     return new Map();
@@ -38,10 +37,9 @@ const sites = load();
 
 function persist() {
   try {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify([...sites.values()]));
+    localStorage.setItem(storageKey, JSON.stringify([...sites.values()]));
   } catch {
-    // Read-only disk: published sites live until the server restarts.
+    // Storage full or blocked: published sites live until the page reloads.
   }
 }
 

@@ -45,3 +45,17 @@ Demo sites: `olive-and-ember` (Hearth, the showcase template), `spice-garden` (M
 ## Stack at a glance
 
 Vite 8 · React 19 · TypeScript · React Router 8 (framework mode, server rendering) · Panda CSS 2 · Ark UI · Zustand · Zod
+
+## Test deployment (Firebase Hosting, free plan)
+
+Live at https://sahl-website-builder.web.app (project `sahl-website-996fe`, site `sahl-website-builder`).
+The app is built as a static single-page app (`ssr: false`), so it needs no server:
+
+```bash
+npm run build && firebase deploy --only hosting
+```
+
+Limits of the static build: everything runs in the browser with the mock Sahl data.
+Sites published from the builder, test orders and booking requests are kept in that
+browser only, so a site published on one computer does not open on another. Pages are
+not server-rendered, so they are not ready for Google indexing yet.

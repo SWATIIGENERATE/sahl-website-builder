@@ -1,10 +1,8 @@
-import { resolve4, resolveCname } from "node:dns/promises";
-import { randomUUID } from "node:crypto";
 import { getSahlClient } from "~/lib/sahl/client";
-import { listSites } from "~/lib/site/sites.server";
+import { listSites } from "~/lib/site/sites";
 import { siteSchema, type SiteConfig } from "~/lib/site/schema";
 import { DNS_TARGET, dnsRecords, domainProblem, normalizeDomain, siteAddress, subdomainProblem } from "./address";
-import { findPublishedBySubdomain, getPublished, savePublished } from "./store.server";
+import { findPublishedBySubdomain, getPublished, savePublished } from "./store";
 import type { DomainCheck, PublishResult, SubdomainCheck } from "./types";
 
 /**
@@ -13,6 +11,15 @@ import type { DomainCheck, PublishResult, SubdomainCheck } from "./types";
  * mock data now and the live API later. Pieces that have no Sahl API yet
  * (sign-in, site storage, hosting) are marked TODO.
  */
+
+/** Public DNS lookup over HTTPS, so the domain check also works in the browser. */
+async function resolveDns(name: string, type: "A" | "CNAME"): Promise<string[]> {
+  const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`);
+  if (!res.ok) throw new Error("DNS lookup failed");
+  const json = (await res.json()) as { Answer?: { type: number; data: string }[] };
+  const code = type === "A" ? 1 : 5;
+  return (json.Answer ?? []).filter((a) => a.type === code).map((a) => a.data);
+}
 
 /** Free address check: valid, not reserved, and not used by a demo or another restaurant. */
 export function checkSubdomain(subdomain: string, siteId: string): SubdomainCheck {
@@ -36,7 +43,7 @@ export async function checkDomain(input: string): Promise<DomainCheck> {
   const results = await Promise.all(
     records.map(async (r) => {
       try {
-        const found = r.type === "A" ? await resolve4(r.name) : await resolveCname(r.name);
+        const found = await resolveDns(r.name, r.type === "A" ? "A" : "CNAME");
         const ok = found.some((v) => v.replace(/\.$/, "").toLowerCase() === r.value);
         return { ...r, ok, found };
       } catch {
@@ -60,7 +67,7 @@ export async function publishSite(input: unknown, storeURL: string): Promise<Pub
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Something in the site needs fixing first." };
   const config: SiteConfig = { ...parsed.data, orderingURL: storeURL };
   const subdomain = config.publish?.subdomain ?? "";
-  const siteId = config.id === "draft" ? `site_${randomUUID().slice(0, 8)}` : config.id;
+  const siteId = config.id === "draft" ? `site_${crypto.randomUUID().slice(0, 8)}` : config.id;
   const check = checkSubdomain(subdomain, siteId);
   if (!check.available) return { ok: false, error: check.reason ?? "Choose another address." };
   try {

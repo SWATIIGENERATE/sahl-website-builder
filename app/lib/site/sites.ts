@@ -1,4 +1,4 @@
-import { getPublishedConfig } from "~/lib/publish/store.server";
+import { getPublishedConfig } from "~/lib/publish/store";
 import { photos } from "./images";
 import { siteSchema, type SiteConfig } from "./schema";
 import { createSiteFromTemplate } from "./templates";
@@ -114,7 +114,7 @@ const sandboxSlugs = new Set(sites.map((s) => s.slug));
 
 export function isSandboxSite(slug: string): boolean {
   // Until the live Sahl API is connected, sites published from the builder run in test mode too.
-  return sandboxSlugs.has(slug) || process.env.SAHL_API_MODE !== "live";
+  return sandboxSlugs.has(slug) || import.meta.env.VITE_SAHL_API_MODE !== "live";
 }
 
 /** A demo site, or a site published from the builder. */

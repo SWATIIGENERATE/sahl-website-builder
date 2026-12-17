@@ -1,11 +1,11 @@
 import { redirect } from "react-router";
-import { loadSite } from "~/lib/site/load.server";
+import { loadSite } from "~/lib/site/load";
 import { isOptionalPage, isPageOn, pageInfo, pageLabel, sectionFor, siteMode } from "~/lib/site/pages";
 import { SiteRenderer } from "~/templates/SiteRenderer";
 import type { Route } from "./+types/page";
 
 /** Inner pages of a multi page site: /s/:slug/about, /gallery, /reviews, /offers, /contact, /reserve. */
-export async function loader({ params }: Route.LoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const data = await loadSite(params.slug);
   const page = params.page;
   if (!isOptionalPage(page) || !isPageOn(data.site, page)) throw new Response("Page not found", { status: 404 });

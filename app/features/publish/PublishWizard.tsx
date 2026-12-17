@@ -1,3 +1,4 @@
+import { publishApi } from "~/lib/publish/api";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { css, cx } from "styled-system/css";
 import { IconCheck, IconChevronLeft, IconClose, IconExternal } from "~/features/builder/icons";
@@ -38,9 +39,8 @@ const paymentInfo: Record<PaymentType, { label: string; about: string; off: stri
 const allPayments: PaymentType[] = ["ONLINE", "CASH", "CARD"];
 
 async function api<T>(body: object): Promise<T> {
-  const res = await fetch("/builder/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(await res.text());
-  return (await res.json()) as T;
+  // Static build: the publish API runs in the browser (see lib/publish/api.ts).
+  return (await publishApi(JSON.parse(JSON.stringify(body)) as Record<string, unknown>)) as T;
 }
 
 const font = "'Geist', system-ui, sans-serif";

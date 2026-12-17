@@ -27,13 +27,13 @@ export interface SahlClient {
 
 let client: SahlClient | undefined;
 
-/** Server-side only: reads env vars and returns the configured client. */
+/** Reads the VITE_SAHL_* build settings and returns the configured client. */
 export function getSahlClient(): SahlClient {
   if (client) return client;
-  const mode = process.env.SAHL_API_MODE ?? "mock";
+  const mode = (import.meta.env.VITE_SAHL_API_MODE as string | undefined) ?? "mock";
   if (mode === "live") {
-    const baseURL = process.env.SAHL_API_URL;
-    if (!baseURL) throw new Error("SAHL_API_URL is required when SAHL_API_MODE=live");
+    const baseURL = import.meta.env.VITE_SAHL_API_URL as string | undefined;
+    if (!baseURL) throw new Error("VITE_SAHL_API_URL is required when VITE_SAHL_API_MODE=live");
     client = createHttpClient(baseURL);
   } else {
     client = mockClient;

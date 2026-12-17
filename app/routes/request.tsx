@@ -1,8 +1,8 @@
 import { data } from "react-router";
 import { z } from "zod";
 import { requestDestination } from "~/lib/site/pages";
-import { loadSite } from "~/lib/site/load.server";
-import { sendTableRequest } from "~/lib/site/requests.server";
+import { loadSite } from "~/lib/site/load";
+import { sendTableRequest } from "~/lib/site/requests";
 import type { Route } from "./+types/request";
 
 const requestSchema = z.object({
@@ -17,7 +17,7 @@ const requestSchema = z.object({
 export type RequestResult = { ok: true } | { ok: false; error: string };
 
 /** Table booking requests from the site. Where they go is the owner's choice and stays on the server. */
-export async function action({ params, request }: Route.ActionArgs) {
+export async function clientAction({ params, request }: Route.ClientActionArgs) {
   const { site, sandbox } = await loadSite(params.slug);
   if (!requestDestination(site)) return data<RequestResult>({ ok: false, error: "Booking requests are not available. Please call us." }, { status: 400 });
   const parsed = requestSchema.safeParse(Object.fromEntries(await request.formData()));

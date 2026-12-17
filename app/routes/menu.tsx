@@ -1,8 +1,8 @@
-import { loadSite } from "~/lib/site/load.server";
+import { loadSite } from "~/lib/site/load";
 import { SiteRenderer } from "~/templates/SiteRenderer";
 import type { Route } from "./+types/menu";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return loadSite(params.slug);
 }
 

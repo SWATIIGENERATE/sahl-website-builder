@@ -7,7 +7,14 @@ import type { PlacedOrder } from "./types";
  */
 export const SANDBOX_OTP = "1234";
 
-const orders = new Map<string, PlacedOrder & { storeId: string }>();
+const storageKey = "sahl-test-orders-v1";
+type StoredOrder = PlacedOrder & { storeId: string };
+const orders = new Map<string, StoredOrder>();
+try {
+  for (const o of JSON.parse(localStorage.getItem(storageKey) ?? "[]") as StoredOrder[]) orders.set(o.orderId, o);
+} catch {
+  // No storage: test orders live until the page reloads.
+}
 
 export function placeTestOrder(storeId: string, total: number): PlacedOrder {
   const order = {
@@ -19,6 +26,11 @@ export function placeTestOrder(storeId: string, total: number): PlacedOrder {
     test: true,
   };
   orders.set(order.orderId, order);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...orders.values()].slice(-50)));
+  } catch {
+    // Ignore: kept in memory.
+  }
   return order;
 }
 

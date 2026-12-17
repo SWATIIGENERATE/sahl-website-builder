@@ -11,8 +11,8 @@ import type { AccountStore } from "./types";
  * otherwise the template's demo store, so each template previews with a menu
  * that suits it.
  */
-export function getBuilderStore(_request: Request, templateDemo: string): string {
-  return process.env.SAHL_BUILDER_STORE || templateDemo;
+export function getBuilderStore(templateDemo: string): string {
+  return (import.meta.env.VITE_SAHL_BUILDER_STORE as string | undefined) || templateDemo;
 }
 
 /** A summary of the signed-in store for the Publish steps. */

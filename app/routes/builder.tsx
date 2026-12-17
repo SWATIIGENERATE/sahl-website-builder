@@ -14,7 +14,7 @@ import { sectionLabels } from "~/features/builder/sections";
 import { iconBtn, primaryButton, smallButton } from "~/features/builder/styles";
 import { ThemePanel } from "~/features/builder/ThemePanel";
 import { PublishWizard } from "~/features/publish/PublishWizard";
-import { getAccountStore, getBuilderStore } from "~/lib/publish/account.server";
+import { getAccountStore, getBuilderStore } from "~/lib/publish/account";
 import type { PublishRecord } from "~/lib/publish/types";
 import { useHistory } from "~/features/builder/useHistory";
 import { liveDraftKey, PREVIEW_MESSAGE } from "~/lib/site/preview";
@@ -32,12 +32,12 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 /** The builder edits one template, chosen on the templates page (?template=). */
-export async function loader({ request }: Route.LoaderArgs) {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const id = new URL(request.url).searchParams.get("template") ?? templates[0]!.id;
   const template = getTemplate(id);
   if (!template) throw redirect("/");
   // The store comes from the Sahl login the builder is opened with, so the restaurant is never asked for it.
-  const store = getBuilderStore(request, template.demo);
+  const store = getBuilderStore(template.demo);
   return {
     template: { id: template.id, name: template.name, demo: template.demo },
     account: await getAccountStore(store),

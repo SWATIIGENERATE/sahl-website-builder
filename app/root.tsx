@@ -27,6 +27,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Shown while the first page loads its data in the browser (static build). */
+export function HydrateFallback() {
+  return <p style={{ padding: 40, fontFamily: "system-ui, sans-serif", color: "#666" }}>Loading…</p>;
+}
+
 export default function App() {
   return <Outlet />;
 }

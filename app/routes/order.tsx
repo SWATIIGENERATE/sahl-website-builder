@@ -2,8 +2,8 @@ import { Link } from "react-router";
 import { css } from "styled-system/css";
 import { getSahlClient } from "~/lib/sahl/client";
 import { formatPrice } from "~/lib/sahl/pricing";
-import { getTestOrder, isTestOrderId } from "~/lib/sahl/sandbox.server";
-import { loadSite } from "~/lib/site/load.server";
+import { getTestOrder, isTestOrderId } from "~/lib/sahl/sandbox";
+import { loadSite } from "~/lib/site/load";
 import { SiteRenderer } from "~/templates/SiteRenderer";
 import { CheckIcon } from "~/templates/icons";
 import { Header } from "~/templates/sections/Header";
@@ -11,7 +11,7 @@ import { TestModeBanner } from "~/templates/TestModeBanner";
 import { headingStyle, siteButton } from "~/templates/ui";
 import type { Route } from "./+types/order";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const site = await loadSite(params.slug);
   const order = isTestOrderId(params.orderId)
     ? getTestOrder(site.store.storeId, params.orderId)

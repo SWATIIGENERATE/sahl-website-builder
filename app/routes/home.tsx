@@ -41,7 +41,7 @@ const steps = [
   { n: "3", title: "Take orders", text: "Your Sahl menu, prices and taxes are already in. Orders land in Sahl punching like any other order." },
 ];
 
-export function loader() {
+export function clientLoader() {
   return {
     templates: templates.map((t) => ({
       id: t.id,

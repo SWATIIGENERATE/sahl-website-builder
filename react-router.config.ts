@@ -1,6 +1,6 @@
 import type { Config } from "@react-router/dev/config";
 
 export default {
-  // Server rendering so restaurant sites are indexable by Google.
-  ssr: true,
+  // SPA build for free Firebase Hosting (no server). Set back to true to render on a server.
+  ssr: false,
 } satisfies Config;

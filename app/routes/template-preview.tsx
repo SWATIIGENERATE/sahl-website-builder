@@ -7,7 +7,7 @@ import { DeviceFrame, DeviceSwitch, type Device } from "~/components/DeviceFrame
 import { getTemplate } from "~/lib/site/templates";
 import type { Route } from "./+types/template-preview";
 
-export function loader({ params }: Route.LoaderArgs) {
+export function clientLoader({ params }: Route.ClientLoaderArgs) {
   const t = getTemplate(params.templateId);
   if (!t) throw new Response("Template not found", { status: 404 });
   return { id: t.id, name: t.name, fits: t.fits, demo: t.demo };

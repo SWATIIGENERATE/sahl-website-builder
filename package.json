@@ -1,28 +1,39 @@
 {
-  "name": "restaurant-platform",
+  "name": "sahl-website-builder",
+  "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,md,json}\"",
-    "prepare": "husky install"
+    "prepare": "panda codegen",
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "react-router typegen && tsc"
+  },
+  "dependencies": {
+    "@ark-ui/react": "^5.40.3",
+    "@react-router/node": "^8.5.4",
+    "@react-router/serve": "^8.5.4",
+    "isbot": "^5.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "turbo": "latest",
-    "husky": "^8.0.0",
-    "lint-staged": "latest",
-    "prettier": "latest",
-    "@commitlint/cli": "latest",
-    "@commitlint/config-conventional": "latest",
-    "eslint": "^8.57.0",
-    "cross-env": "latest",
-    "dotenv": "latest"
-  },
-  "packageManager": "pnpm@9.1.0"
+    "@pandacss/dev": "^2.7.0",
+    "@pandacss/preset-base": "^2.7.0",
+    "@pandacss/preset-panda": "^2.7.0",
+    "@pandacss/vite": "^2.7.0",
+    "@react-router/dev": "^8.5.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  }
 }

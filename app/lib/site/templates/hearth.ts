@@ -1,0 +1,146 @@
+import { fontStack } from "../fonts";
+import { photos } from "../images";
+import { colorSet } from "../palettes";
+import type { Template } from "./types";
+
+/**
+ * Warm, classic restaurant: full-screen cross-fading photos, a handwritten
+ * accent font, ornaments under headings, a tabbed bistro menu, big numbers
+ * and reviews over still photos, and table booking on the home page.
+ */
+export const hearth: Template = {
+  id: "hearth",
+  name: "Hearth",
+  fits: "Restaurants, grills, bistros and family dining",
+  look: "elegant",
+  demo: "olive-and-ember",
+  preview: photos.chefFlames,
+  config: {
+    name: "Your Restaurant",
+    tagline: "Fire, flavour and good company",
+    theme: {
+      ...colorSet("Ember").light,
+      dark: colorSet("Ember").dark,
+      appearance: "both",
+      fontHeading: fontStack("Playfair Display"),
+      fontBody: fontStack("Manrope"),
+      fontAccent: fontStack("Satisfy"),
+      decor: "ornament",
+      radius: "6px",
+      headingWeight: "500",
+      headingTransform: "none",
+      headingTracking: "-0.02em",
+      motion: "rich",
+    },
+    layout: { header: "overlay", mode: "multi", pages: { reserve: true } },
+    reservation: { heading: "Book a table", text: "Pick a day and time and we'll hold the best seat in the house for you.", maxGuests: 20 },
+    seo: { title: "Your Restaurant", description: "Wood-fired grills, seasonal plates and a warm welcome. Book a table or order online." },
+    footer: { legal: "", note: "Cooked over fire, served with care." },
+    sections: [
+      {
+        id: "hero",
+        type: "hero",
+        visible: true,
+        variant: "showcase",
+        eyebrow: "Welcome to our table",
+        heading: "Where every meal feels like home",
+        subheading: "Wood-fired grills, seasonal plates and slow-cooked favourites, served in a room full of warmth.",
+        ctaLabel: "Order online",
+        secondaryCtaLabel: "Our story",
+        image: photos.chefFlames,
+        slides: [photos.steakFrites, photos.restaurantInterior],
+        badgeText: "",
+      },
+      {
+        id: "about",
+        type: "about",
+        visible: true,
+        variant: "collage",
+        eyebrow: "Our story",
+        heading: "Three generations of cooking over open fire",
+        body: "It began with a grandmother's recipes and a charcoal grill in the back yard. Today our kitchen still lights the fire every morning, buys from local farms and cooks everything the slow, honest way.\n\nCome hungry, stay long, and leave feeling like family.",
+        image: photos.chefChopping,
+        image2: photos.grillPlatter,
+        badge: "Since 1998",
+        signature: "Chef Marco",
+      },
+      { id: "menu", type: "menu", visible: true, variant: "classic", eyebrow: "Discover", heading: "Our menu" },
+      {
+        id: "highlights",
+        type: "highlights",
+        visible: true,
+        variant: "band",
+        image: photos.terrace,
+        items: [
+          { title: "25+", text: "Years of cooking" },
+          { title: "60", text: "Dishes on the menu" },
+          { title: "12", text: "Chefs in the kitchen" },
+          { title: "18,000", text: "Happy guests a year" },
+        ],
+      },
+      {
+        id: "offers",
+        type: "offers",
+        visible: true,
+        variant: "cards",
+        heading: "Specials",
+        items: [
+          { title: "Sunday family feast", description: "A sharing grill platter, sides and dessert for four.", code: "FEAST4", image: photos.ribs },
+          { title: "Lunch set, weekdays", description: "Starter, main and a drink, noon to 3 pm.", code: "LUNCH", image: photos.steakSalad },
+        ],
+      },
+      {
+        id: "gallery",
+        type: "gallery",
+        visible: true,
+        heading: "A taste of our kitchen",
+        images: [
+          { src: photos.grillPlatter, alt: "Grill platter" },
+          { src: photos.salmon, alt: "Grilled salmon" },
+          { src: photos.cocktails, alt: "Cocktails at the bar" },
+          { src: photos.restaurantInterior2, alt: "Dining room" },
+          { src: photos.pannaCotta, alt: "Panna cotta" },
+        ],
+      },
+      {
+        id: "testimonials",
+        type: "testimonials",
+        visible: true,
+        variant: "spotlight",
+        image: photos.restaurantInterior2,
+        heading: "What our guests say",
+        items: [
+          { quote: "The lamb melted off the bone and the service made us feel like old friends. Our new favourite place.", author: "Sara, family dinner" },
+          { quote: "Perfectly cooked steak, a lovely warm room and desserts worth saving room for.", author: "James, anniversary" },
+          { quote: "We order the Sunday feast every week. It never disappoints.", author: "The Khan family" },
+        ],
+      },
+      {
+        id: "cta",
+        type: "cta",
+        visible: true,
+        variant: "booking",
+        heading: "Reserve your table tonight",
+        text: "Birthdays, date nights or a long lunch with friends: tell us when, and we'll have your table ready.",
+        ctaLabel: "Book a table",
+        image: photos.fineDining,
+      },
+      {
+        id: "contact",
+        type: "contact",
+        visible: true,
+        heading: "Visit us",
+        address: "Your address here",
+        phone: "+00 0000 000000",
+        whatsapp: "",
+        email: "",
+        hours: [
+          { days: "Monday to Thursday", time: "12:00 to 23:00" },
+          { days: "Friday and Saturday", time: "12:00 to 00:30" },
+          { days: "Sunday", time: "11:00 to 22:00" },
+        ],
+        showMap: true,
+      },
+    ],
+  },
+};

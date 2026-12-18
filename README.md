@@ -48,7 +48,7 @@ Vite 8 · React 19 · TypeScript · React Router 8 (framework mode, server rende
 
 ## Test deployment (Firebase Hosting, free plan)
 
-Live at https://sahl-website-builder.web.app (project `sahl-website-996fe`, site `sahl-website-builder`).
+Live at https://sahl-website-996fe.web.app (project `sahl-website-996fe`, default Hosting site).
 The app is built as a static single-page app (`ssr: false`), so it needs no server:
 
 ```bash

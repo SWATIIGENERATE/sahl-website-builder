@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "sahl-website-builder",
+    "site": "sahl-website-996fe",
     "public": "build/client",
     "ignore": [
       "firebase.json",

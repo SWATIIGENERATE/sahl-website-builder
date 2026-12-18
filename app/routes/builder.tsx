@@ -14,6 +14,8 @@ import { sectionLabels } from "~/features/builder/sections";
 import { iconBtn, primaryButton, smallButton } from "~/features/builder/styles";
 import { ThemePanel } from "~/features/builder/ThemePanel";
 import { PublishWizard } from "~/features/publish/PublishWizard";
+import { ConfirmDialog } from "~/features/builder/ConfirmDialog";
+import { clearDraft, loadDraft, saveDraft } from "~/lib/site/drafts";
 import { getAccountStore, getBuilderStore } from "~/lib/publish/account";
 import type { PublishRecord } from "~/lib/publish/types";
 import { useHistory } from "~/features/builder/useHistory";
@@ -22,8 +24,6 @@ import { siteSchema, type Section, type SiteConfig, type Theme } from "~/lib/sit
 import { createSiteFromTemplate, getTemplate, templates } from "~/lib/site/templates";
 import type { Route } from "./+types/builder";
 
-/** Drafts are kept per template, in this browser, until publishing exists. */
-const draftKey = (templateId: string) => `sahl-builder-draft-v3:${templateId}`;
 /** The last publish of each draft, so the builder can show "Live" and "Publish changes". */
 const publishKey = (templateId: string) => `sahl-builder-published-v1:${templateId}`;
 
@@ -45,6 +45,13 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   };
 }
 
+/** JSON with object keys sorted, so two equal configs give the same text whatever their key order. */
+function sortedJSON(value: unknown): string {
+  return JSON.stringify(value, (_k, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v,
+  );
+}
+
 type Panel = "sections" | "pages" | "theme" | "brand";
 const panels: { id: Panel; label: string; icon: typeof IconSections }[] = [
   { id: "sections", label: "Sections", icon: IconSections },
@@ -60,7 +67,8 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
   const history = useHistory<SiteConfig>(loaderData.initial);
   const site = history.value;
   const [savedSite, setSavedSite] = useState<SiteConfig | null>(null);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [device, setDevice] = useState<Device>("desktop");
   const [panel, setPanel] = useState<Panel>("sections");
   const [editing, setEditing] = useState<string | null>(null);
@@ -79,19 +87,11 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
     }
   }, [template.id]);
 
-  // Start from the saved draft for this template, if there is one.
+  // Start from the saved draft for this template, if there is one. A broken or old draft is ignored; the template default is used.
   useEffect(() => {
-    let start = loaderData.initial;
-    const raw = localStorage.getItem(draftKey(template.id));
-    if (raw) {
-      try {
-        const parsed = siteSchema.safeParse(JSON.parse(raw));
-        // Always the signed-in store, even if the draft was saved with another.
-        if (parsed.success) start = { ...parsed.data, orderingURL: loaderData.account.orderingURL };
-      } catch {
-        // A broken draft is ignored; the template default is used.
-      }
-    }
+    const draft = loadDraft(template.id);
+    // Always the signed-in store, even if the draft was saved with another.
+    const start = draft ? { ...draft, orderingURL: loaderData.account.orderingURL } : loaderData.initial;
     history.reset(start);
     setSavedSite(start);
     setEditing(null);
@@ -166,19 +166,28 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
     [history],
   );
 
+  /** Saves the draft on this device. Only a valid draft is saved, so a reload never opens a broken one. */
   function save() {
-    if (!validation.success) return;
-    localStorage.setItem(draftKey(template.id), JSON.stringify(site));
-    setSavedSite(site);
-    setSavedAt(new Date());
+    if (!validation.success || savedSite === null) return;
+    const ok = saveDraft(template.id, site);
+    setSaveFailed(!ok);
+    if (ok) setSavedSite(site);
   }
   function resetToTemplate() {
-    if (!window.confirm("Start again from the template? Your changes to this draft will be lost.")) return;
-    localStorage.removeItem(draftKey(template.id));
+    clearDraft(template.id);
     history.reset(loaderData.initial);
     setSavedSite(loaderData.initial);
+    setSaveFailed(false);
     setEditing(null);
+    setResetOpen(false);
   }
+
+  // Autosave: every change is saved on this device shortly after you stop editing.
+  useEffect(() => {
+    if (!dirty || !validation.success) return;
+    const t = setTimeout(() => saveRef.current(), 600);
+    return () => clearTimeout(t);
+  }, [site, dirty, validation.success]);
 
   // Keyboard: Cmd/Ctrl+Z undo, Shift+Cmd/Ctrl+Z or Ctrl+Y redo, Cmd/Ctrl+S save.
   const saveRef = useRef(save);
@@ -204,19 +213,36 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [history]);
 
-  // Warn before leaving with unsaved changes.
+  // Leaving or reloading: save what's pending now, and warn only if it can't be saved.
   useEffect(() => {
     if (!dirty) return;
-    const onBefore = (e: BeforeUnloadEvent) => e.preventDefault();
+    const onBefore = (e: BeforeUnloadEvent) => {
+      saveRef.current();
+      if (!validation.success || saveFailed) e.preventDefault();
+    };
+    const onHide = () => saveRef.current();
     window.addEventListener("beforeunload", onBefore);
-    return () => window.removeEventListener("beforeunload", onBefore);
-  }, [dirty]);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("beforeunload", onBefore);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [dirty, validation.success, saveFailed]);
 
   // Published and unchanged since? The site id and publish details are filled in by publishing, so they don't count.
-  const publishedNow = !!lastPublish && lastPublish.snapshot === JSON.stringify({ ...site, id: lastPublish.siteId });
+  // Compared with sorted keys: a draft reloaded from storage can list its fields in another order.
+  const publishedNow = useMemo(() => {
+    if (!lastPublish) return false;
+    try {
+      return sortedJSON(JSON.parse(lastPublish.snapshot)) === sortedJSON({ ...site, id: lastPublish.siteId });
+    } catch {
+      return false;
+    }
+  }, [lastPublish, site]);
 
   const editingSection = editing ? site.sections.find((s) => s.id === editing) : undefined;
-  const status = !validation.success ? "Fix the highlighted issue to save" : dirty ? "Unsaved changes" : savedAt ? `Saved ${savedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "All changes saved";
+  const status = !validation.success ? "Fix the highlighted issue to save" : saveFailed ? "Couldn't save: this browser's storage is full" : dirty ? "Saving…" : "Saved on this device";
+  const statusBad = !validation.success || saveFailed;
 
   return (
     <div className={css({ display: "flex", flexDir: "column", h: "100dvh", bg: "sahl.bg", color: "sahl.fg", overflow: "hidden" })} style={{ fontFamily: font }}>
@@ -231,7 +257,7 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
         <div className={css({ minW: "0", flex: { base: "1", lg: "0 0 auto" } })}>
           <p className={css({ fontSize: "14px", fontWeight: "700", truncate: true })}>{site.name || "Untitled"}</p>
           <p className={css({ fontSize: "12px", color: "gray.500", display: "flex", alignItems: "center", gap: "1.5" })}>
-            <span aria-hidden className={cx(css({ w: "1.5", h: "1.5", rounded: "full" }), !validation.success ? css({ bg: "red.500" }) : dirty ? css({ bg: "amber.500" }) : css({ bg: "green.500" }))} />
+            <span aria-hidden className={cx(css({ w: "1.5", h: "1.5", rounded: "full" }), statusBad ? css({ bg: "red.500" }) : dirty ? css({ bg: "amber.500" }) : css({ bg: "green.500" }))} />
             <span className={css({ truncate: true })} role="status">
               {template.name} · {status}
             </span>
@@ -251,8 +277,8 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
         <a href={`/builder/frame?store=${encodeURIComponent(site.orderingURL)}&draft=${template.id}`} target="_blank" rel="noreferrer" className={cx(smallButton, css({ hideBelow: "md" }))} title="Open your draft as a full page in a new tab. It updates as you edit.">
           Preview <IconExternal size={14} />
         </a>
-        <button type="button" className={cx(smallButton, css({ hideBelow: "sm" }))} onClick={save} disabled={!validation.success || !dirty} title="Save draft (Ctrl/⌘ S)">
-          Save
+        <button type="button" className={cx(smallButton, css({ hideBelow: "sm", whiteSpace: "nowrap" }))} onClick={() => setResetOpen(true)} aria-label="Reset to template" title="Reset to template: discard your edits and start again from the template's defaults">
+          Reset
         </button>
         {lastPublish && (
           <a href={lastPublish.path} target="_blank" rel="noreferrer" className={cx(smallButton, css({ hideBelow: "xl", boxShadow: "none", color: "sahl.ink" }))} title={`Live at ${lastPublish.address}, version ${lastPublish.version}`}>
@@ -302,7 +328,7 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
               </button>
             );
           })}
-          <button type="button" onClick={resetToTemplate} className={css({ mt: "auto", fontSize: "11px", color: "gray.400", cursor: "pointer", px: "2", textAlign: "center", _hover: { color: "red.600" } })}>
+          <button type="button" onClick={() => setResetOpen(true)} aria-label="Reset to template" title="Reset to template" className={css({ mt: "auto", fontSize: "11px", color: "gray.400", cursor: "pointer", px: "2", textAlign: "center", _hover: { color: "red.600" } })}>
             Reset
           </button>
         </nav>
@@ -418,6 +444,12 @@ export default function Builder({ loaderData }: Route.ComponentProps) {
           <p className={css({ fontSize: "12px", color: "gray.500", textAlign: "center", hideBelow: "lg" })}>Test mode: this is your Sahl menu, and orders from the preview are never sent to the kitchen. Point at a section in the preview and press Edit to jump to it.</p>
         </section>
       </div>
+      {resetOpen && (
+        <ConfirmDialog title={`Reset to the ${template.name} template?`} confirmLabel="Reset draft" danger onConfirm={resetToTemplate} onCancel={() => setResetOpen(false)}>
+          <p>This discards all your edits to this draft (sections, design, brand, pages and publish settings) and brings back the template's defaults. It can't be undone.</p>
+          {lastPublish ? <p>Your published site at {lastPublish.address} stays live and is not changed.</p> : null}
+        </ConfirmDialog>
+      )}
       {publishOpen && (
         <PublishWizard
           site={site}
